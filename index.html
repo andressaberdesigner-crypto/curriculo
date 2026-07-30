@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marco Túlio Malta — Negócio: Treinador de Sales Ops</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A1420;
+    --surface:#101C2E;
+    --ink:#EAF0FA;
+    --ink-muted:#8DA0BD;
+    --line:#213248;
+    --stage-base:#4C8DFF;
+    --stage-progress:#7DD3FC;
+    --stage-target:#F5C94B;
+    --stage-base-tint:rgba(76,141,255,.16);
+    --stage-progress-tint:rgba(125,211,252,.14);
+    --stage-target-tint:rgba(245,201,75,.14);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.5;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .display{font-family:'Space Grotesk',sans-serif;}
+  a{color:inherit;}
+
+  /* ===== TOPBAR ===== */
+  .topbar{
+    display:flex;justify-content:space-between;align-items:center;
+    max-width:920px;margin:0 auto;padding:28px 24px 0;
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-muted);
+    letter-spacing:.04em;
+  }
+  .topbar .dot{color:var(--stage-base);}
+
+  /* ===== HERO / DEAL CARD ===== */
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px 120px;}
+  .deal-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:14px;
+    margin-top:22px;
+    padding:32px 32px 26px;
+    box-shadow:0 0 60px -24px rgba(76,141,255,.35);
+  }
+  .deal-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;}
+  .deal-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--stage-progress);margin-bottom:6px;}
+  h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(28px,4vw,38px);font-weight:700;margin:0 0 4px;}
+  .role-target{font-family:'Space Grotesk',sans-serif;font-size:16px;color:var(--ink-muted);font-weight:500;margin:0;}
+  .role-target strong{color:var(--ink);font-weight:700;}
+  .stage-pill{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+    background:var(--stage-progress-tint);color:var(--stage-progress);
+    padding:6px 12px;border-radius:100px;white-space:nowrap;height:fit-content;
+  }
+  .deal-fields{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:14px;margin-top:26px;padding-top:22px;border-top:1px dashed var(--line);
+  }
+  .field-label{font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-muted);margin-bottom:4px;}
+  .field-value{font-size:14px;font-weight:500;}
+  .field-value a{text-decoration:none;border-bottom:1px solid var(--line);}
+  .field-value a:hover{border-color:var(--stage-progress);color:var(--stage-progress);}
+
+  .fit-meter{margin-top:24px;}
+  .fit-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+  .fit-label{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-muted);}
+  .fit-num{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;color:var(--stage-base);}
+  .fit-track{height:6px;background:var(--stage-base-tint);border-radius:100px;overflow:hidden;}
+  .fit-fill{height:100%;width:0%;background:var(--stage-base);border-radius:100px;transition:width 1.4s cubic-bezier(.2,.8,.2,1);}
+
+  /* ===== SUMMARY ===== */
+  .summary{margin:36px 0 8px;font-size:16px;color:var(--ink);max-width:74ch;}
+  .summary strong{color:var(--stage-base);}
+
+  /* ===== PIPELINE ===== */
+  .pipeline-head{margin-top:64px;margin-bottom:8px;}
+  .section-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--stage-progress);}
+  .section-title{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;margin:6px 0 4px;}
+  .section-sub{color:var(--ink-muted);font-size:14px;max-width:60ch;}
+
+  .pipeline{position:relative;margin-top:36px;padding-left:28px;}
+  .pipeline-track{
+    position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:var(--line);
+  }
+  .pipeline-fill{
+    position:absolute;left:9px;top:6px;width:2px;height:0%;background:var(--stage-base);
+    transition:height 1s linear;
+  }
+  .stage{
+    position:relative;margin-bottom:20px;opacity:0;transform:translateY(14px);
+    transition:opacity .6s ease, transform .6s ease;
+  }
+  .stage.visible{opacity:1;transform:translateY(0);}
+  .stage-dot{
+    position:absolute;left:-28px;top:22px;width:20px;height:20px;border-radius:50%;
+    background:var(--surface);border:2px solid var(--stage-progress);
+  }
+  .stage.target .stage-dot{border-color:var(--stage-target);}
+  .stage-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    padding:20px 22px;cursor:pointer;
+  }
+  .stage.target .stage-card{border-color:var(--stage-target);background:var(--stage-target-tint);}
+  .stage-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+  .stage-name{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:17px;}
+  .stage-org{font-size:13px;color:var(--ink-muted);margin-top:2px;}
+  .stage-date{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--stage-progress);margin-top:4px;letter-spacing:.02em;}
+  .stage-tag{
+    font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.05em;
+    background:var(--stage-base-tint);color:var(--stage-base);padding:4px 10px;border-radius:100px;white-space:nowrap;
+  }
+  .stage.target .stage-tag{background:var(--stage-target-tint);color:var(--stage-target);}
+  .stage-detail{
+    max-height:0;overflow:hidden;transition:max-height .4s ease;
+  }
+  .stage.open .stage-detail{max-height:400px;}
+  .stage-detail ul{margin:14px 0 2px;padding-left:18px;font-size:14px;color:var(--ink);}
+  .stage-detail li{margin-bottom:6px;}
+  .stage-toggle{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--stage-progress);margin-top:10px;}
+
+  .highlight-card{
+    margin-top:12px;margin-left:0;background:#fff;border:1px dashed var(--stage-base);
+    border-radius:10px;padding:14px 16px;font-size:13.5px;
+  }
+  .highlight-card .hc-label{font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;color:var(--stage-base);letter-spacing:.06em;margin-bottom:4px;}
+
+  /* ===== MATCH REPORT ===== */
+  .match-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px;}
+  .match-row{
+    display:flex;gap:14px;align-items:flex-start;
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;
+  }
+  .match-check{
+    flex:none;width:22px;height:22px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--stage-base-tint);margin-top:1px;
+    opacity:0;transform:scale(.5);transition:opacity .35s ease, transform .35s cubic-bezier(.34,1.56,.64,1);
+  }
+  .match-check svg{width:12px;height:12px;stroke:var(--stage-base);}
+  .match-row.checked .match-check{opacity:1;transform:scale(1);}
+  .match-req{font-size:13.5px;font-weight:600;margin-bottom:3px;}
+  .match-evidence{font-size:12.5px;color:var(--ink-muted);}
+  @media (max-width:760px){
+    .match-grid{grid-template-columns:1fr;}
+  }
+
+  /* ===== SKILLS ===== */
+  .tag-cloud{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;}
+  .tag{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;background:var(--surface);
+    border:1px solid var(--line);padding:7px 13px;border-radius:100px;color:var(--ink);
+  }
+
+  /* ===== CERT/FORMACAO ===== */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px;}
+  @media (max-width:640px){.two-col{grid-template-columns:1fr;}}
+  .mini-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;}
+  .mini-card h4{font-family:'Space Grotesk',sans-serif;margin:0 0 10px;font-size:14px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600;}
+  .mini-card ul{margin:0;padding-left:18px;font-size:13.5px;}
+  .mini-card li{margin-bottom:7px;}
+
+  /* ===== FOOTER / CTA ===== */
+  .cta{
+    margin-top:64px;background:linear-gradient(135deg,var(--stage-target),#FFB74D);color:#1A1408;border-radius:14px;
+    padding:34px 32px;text-align:center;
+  }
+  .cta .section-eyebrow{color:#6B4E12;}
+  .cta h3{font-family:'Space Grotesk',sans-serif;font-size:22px;margin:8px 0 18px;color:#1A1408;}
+  .cta-btn{
+    display:inline-block;background:#0A1420;color:var(--stage-target);font-family:'IBM Plex Mono',monospace;
+    font-size:13px;padding:12px 22px;border-radius:100px;text-decoration:none;font-weight:500;
+  }
+  footer{text-align:center;margin-top:28px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-muted);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span><span class="dot">●</span> pipeline / candidatura-interna</span>
+  <span>uberlândia-mg · 2026</span>
+</div>
+
+<div class="wrap">
+
+  <!-- HERO — DEAL CARD -->
+  <div class="deal-card">
+    <div class="deal-top">
+      <div>
+        <div class="deal-eyebrow">negócio</div>
+        <h1>Marco Túlio Malta</h1>
+        <p class="role-target">candidato a <strong>Treinador de Sales Ops, Blips</strong></p>
+      </div>
+    </div>
+
+    <div class="deal-fields">
+      <div>
+        <div class="field-label">telefone</div>
+        <div class="field-value">(34) 9 9862-6262</div>
+      </div>
+      <div>
+        <div class="field-label">e-mail</div>
+        <div class="field-value"><a href="mailto:tuliomalta@live.com">tuliomalta@live.com</a></div>
+      </div>
+      <div>
+        <div class="field-label">linkedin</div>
+        <div class="field-value"><a href="https://linkedin.com/in/tuliomaltadev" target="_blank">/tuliomaltadev</a></div>
+      </div>
+      <div>
+        <div class="field-label">github</div>
+        <div class="field-value"><a href="https://github.com/tuliomalta" target="_blank">/tuliomalta</a></div>
+      </div>
+    </div>
+
+    <div class="fit-meter">
+      <div class="fit-row">
+        <span class="fit-label">origem do lead</span>
+        <span class="fit-num" id="fitNum">0%</span>
+      </div>
+      <div class="fit-track"><div class="fit-fill" id="fitFill"></div></div>
+    </div>
+  </div>
+
+  <p class="summary">
+    Um pipeline que passou por <strong>suporte técnico</strong>, <strong>desenvolvimento</strong>,
+    <strong>gestão de processos</strong> e <strong>vendas consultivas com IA</strong> — nessa ordem, sem atalhos.
+    Hoje já usa IA no dia a dia comercial da Blips: construiu um framework de prompts próprio, baseado em
+    SPIN Selling, para estruturar qualificação e negociação com ferramentas de IA. A vaga de Treinador de
+    Sales Ops é o próxima fase natural desse pipeline: documentar esse tipo de processo e treinar o time
+    para operar lado a lado com IA.
+  </p>
+
+  <!-- PIPELINE -->
+  <div class="pipeline-head">
+    <div class="section-eyebrow">trajetória</div>
+    <div class="section-title">O pipeline até aqui</div>
+    <div class="section-sub">Cada fase abriu caminho para o seguinte. Clique em um card para ver as atividades registradas.</div>
+  </div>
+
+  <div class="pipeline" id="pipeline">
+    <div class="pipeline-track"></div>
+    <div class="pipeline-fill" id="pipelineFill"></div>
+
+    <div class="stage" data-stage>
+      <div class="stage-dot"></div>
+      <div class="stage-card" onclick="toggleStage(this)">
+        <div class="stage-row">
+          <div>
+            <div class="stage-name">Suporte & fundação técnica</div>
+            <div class="stage-org">Suprema Tec&Informática — fundador</div>
+            <div class="stage-date">jan. 2018 – ago. 2025</div>
+          </div>
+          <span class="stage-tag">base técnica</span>
+        </div>
+        <div class="stage-detail">
+          <ul>
+            <li>Fundou e administrou o próprio negócio de suporte, atendendo Ituiutaba, Uberlândia e Goiânia.</li>
+            <li>Diagnosticou e resolveu falhas de hardware, software e rede para 40+ clientes.</li>
+            <li>Aplicou Microsoft 365, VPN e fundamentos de ITIL na rotina de atendimento.</li>
+          </ul>
+        </div>
+        <div class="stage-toggle">ver atividades ↓</div>
+      </div>
+    </div>
+
+    <div class="stage" data-stage>
+      <div class="stage-dot"></div>
+      <div class="stage-card" onclick="toggleStage(this)">
+        <div class="stage-row">
+          <div>
+            <div class="stage-name">Lógica, código & ensino</div>
+            <div class="stage-org">Invillia (Tech Talents) · Instrutor Voluntário — Programando</div>
+            <div class="stage-date">jun. 2022 – fev. 2023</div>
+          </div>
+          <span class="stage-tag">formação técnica</span>
+        </div>
+        <div class="stage-detail">
+          <ul>
+            <li>Selecionado entre 21 aprovados de mais de 5.000 inscritos no programa Tech Talents.</li>
+            <li>Participou de daily scrums, planejamentos e rotina ágil como desenvolvedor Java.</li>
+            <li>Como instrutor voluntário, apoiou iniciantes no aprendizado de lógica de programação — primeira experiência formal ensinando conceitos técnicos a outras pessoas.</li>
+          </ul>
+        </div>
+        <div class="stage-toggle">ver atividades ↓</div>
+      </div>
+    </div>
+
+    <div class="stage" data-stage>
+      <div class="stage-dot"></div>
+      <div class="stage-card" onclick="toggleStage(this)">
+        <div class="stage-row">
+          <div>
+            <div class="stage-name">Processo & escala</div>
+            <div class="stage-org">Accenture — Program Project Manager Associate</div>
+            <div class="stage-date">jan. 2024 – out. 2024</div>
+          </div>
+          <span class="stage-tag">gestão de processos</span>
+        </div>
+        <div class="stage-detail">
+          <ul>
+            <li>Gerenciou escopo, cronograma, backlog e distribuição de tarefas de equipes técnicas.</li>
+            <li>Coordenou 60+ profissionais distribuídos em diferentes regiões do Brasil.</li>
+            <li>Acompanhou prazos e prioridades para organizar a execução das demandas do projeto.</li>
+          </ul>
+        </div>
+        <div class="stage-toggle">ver atividades ↓</div>
+      </div>
+    </div>
+
+    <div class="stage" data-stage>
+      <div class="stage-dot"></div>
+      <div class="stage-card" onclick="toggleStage(this)">
+        <div class="stage-row">
+          <div>
+            <div class="stage-name">Vendas consultivas + IA</div>
+            <div class="stage-org">Blips — Consultor Comercial</div>
+            <div class="stage-date">mai. 2025 – atual</div>
+          </div>
+          <span class="stage-tag">funil & ia aplicada</span>
+        </div>
+        <div class="stage-detail">
+          <ul>
+            <li>10 metas de vendas batidas em 14 meses, com picos de até 162% da meta e faturamento próximo de R$ 1 milhão em um único mês.</li>
+            <li>Gerencia o funil comercial no Pipedrive: oportunidades, tarefas e follow-up de clientes.</li>
+            <li>Integrou Pipedrive, Google Workspace e dispositivos móveis para otimizar o acompanhamento de leads.</li>
+            <li>Aplica ChatGPT, Claude, Gemini e Genspark AI na rotina comercial diária.</li>
+          </ul>
+          <div class="highlight-card">
+            <div class="hc-label">processo documentado</div>
+            Desenvolveu um framework de prompts baseado em SPIN Selling para uso com IA — estrutura a
+            qualificação de clientes e a condução de negociações de forma repetível, exatamente o tipo de
+            "processo comercial traduzido em rotina clara" que a vaga descreve.
+          </div>
+        </div>
+        <div class="stage-toggle">ver atividades ↓</div>
+      </div>
+    </div>
+
+    <div class="stage target" data-stage>
+      <div class="stage-dot"></div>
+      <div class="stage-card" onclick="toggleStage(this)">
+        <div class="stage-row">
+          <div>
+            <div class="stage-name">→ Treinador de Sales Ops</div>
+            <div class="stage-org">Blips — próxima fase do pipeline</div>
+          </div>
+          <span class="stage-tag">fase alvo</span>
+        </div>
+        <div class="stage-detail">
+          <ul>
+            <li>Base técnica (suporte) + gestão de processos (Accenture) + ensino (Programando) + funil e IA aplicada (Blips) = o perfil que a vaga descreve, formado dentro da própria operação da empresa.</li>
+            <li>Já conhece o funil, o Pipedrive e o time comercial por dentro — não é uma curva de aprendizado de contexto, só de escopo.</li>
+          </ul>
+        </div>
+        <div class="stage-toggle">ver atividades ↓</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MATCH REPORT -->
+  <div class="pipeline-head">
+    <div class="section-eyebrow">qualificação</div>
+    <div class="section-title">O que ele já tem pra essa vaga</div>
+    <div class="section-sub">Requisitos da vaga cruzados com evidências reais do histórico acima.</div>
+  </div>
+
+  <div class="match-grid" id="matchGrid">
+    <div class="match-row">
+      <div class="match-check"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+      <div>
+        <div class="match-req">Vivência com processos comerciais e CRM</div>
+        <div class="match-evidence">Uso diário do Pipedrive na Blips, com integração de ferramentas</div>
+      </div>
+    </div>
+    <div class="match-row">
+      <div class="match-check"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+      <div>
+        <div class="match-req">Mapear e documentar processos</div>
+        <div class="match-evidence">Escopo/cronograma/backlog na Accenture + framework de prompts documentado</div>
+      </div>
+    </div>
+    <div class="match-row">
+      <div class="match-check"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+      <div>
+        <div class="match-req">Curiosidade genuína por IA aplicada a vendas</div>
+        <div class="match-evidence">Framework próprio SPIN + IA; uso diário de ChatGPT, Claude, Gemini e Genspark</div>
+      </div>
+    </div>
+    <div class="match-row">
+      <div class="match-check"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+      <div>
+        <div class="match-req">Estruturar conteúdo e treinar pessoas</div>
+        <div class="match-evidence">Instrutor voluntário no Programando, ensinando lógica de programação</div>
+      </div>
+    </div>
+    <div class="match-row">
+      <div class="match-check"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+      <div>
+        <div class="match-req">Familiaridade com dados e relatórios</div>
+        <div class="match-evidence">Certificação em Análise de Dados (Cubos Academy) + leitura de métricas de funil</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SKILLS -->
+  <div class="pipeline-head">
+    <div class="section-eyebrow">stack</div>
+    <div class="section-title">Competências</div>
+  </div>
+  <div class="tag-cloud">
+    <span class="tag">Pipedrive CRM</span>
+    <span class="tag">SPIN Selling</span>
+    <span class="tag">ChatGPT / Claude / Gemini</span>
+    <span class="tag">Suporte técnico</span>
+    <span class="tag">ITIL (fundamentos)</span>
+    <span class="tag">Redes & VPN</span>
+    <span class="tag">Windows 10/11</span>
+    <span class="tag">Microsoft 365</span>
+    <span class="tag">Python</span>
+    <span class="tag">Java</span>
+    <span class="tag">JavaScript</span>
+    <span class="tag">MySQL</span>
+    <span class="tag">Git & GitHub</span>
+    <span class="tag">Scrum & Kanban</span>
+  </div>
+
+  <!-- FORMACAO / CERT / DESTAQUES -->
+  <div class="two-col">
+    <div class="mini-card">
+      <h4>Formação</h4>
+      <ul>
+        <li>Tecnologia em Sistemas para Internet — IFTM <em>(em andamento)</em></li>
+        <li>Trilha AWS Cloud Practitioner — Escola da Nuvem <em>(em andamento)</em></li>
+      </ul>
+    </div>
+    <div class="mini-card">
+      <h4>Certificações</h4>
+      <ul>
+        <li>Fundamentos do Suporte Técnico — Google</li>
+        <li>Python — FIAP e Capacita GOV.BR</li>
+        <li>GitHub — Microsoft Learn e DIO</li>
+        <li>Análise de Dados — Cubos Academy</li>
+        <li>Pensamento Computacional — DIO</li>
+      </ul>
+    </div>
+  </div>
+  <div class="mini-card" style="margin-top:20px;">
+    <h4>Destaques em número</h4>
+    <ul>
+      <li>40+ clientes atendidos como técnico de suporte na Suprema Tec&Informática</li>
+      <li>60+ profissionais coordenados em operação nacional distribuída na Accenture</li>
+      <li>21 de 5.000+ inscritos aprovados no programa Tech Talents da Invillia</li>
+      <li>Até 162% de meta comercial atingida como consultor na Blips</li>
+    </ul>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta">
+    <div class="section-eyebrow">próximo passo</div>
+    <h3>Vamos conversar sobre a próxima fase?</h3>
+    <a class="cta-btn" href="mailto:tuliomalta@live.com">escrever para tuliomalta@live.com</a>
+  </div>
+
+  <footer>marco túlio malta · uberlândia — mg · atualizado em 2026</footer>
+
+</div>
+
+<script>
+  // Animate fit meter on load
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('fitFill').style.width = '92%';
+      document.getElementById('fitNum').textContent = '92% de match';
+    }, 300);
+  });
+
+  // Reveal stages on scroll + fill pipeline track
+  const stages = document.querySelectorAll('[data-stage]');
+  const track = document.getElementById('pipelineFill');
+  const pipeline = document.getElementById('pipeline');
+
+  function updateFill(){
+    const rect = pipeline.getBoundingClientRect();
+    const total = pipeline.offsetHeight;
+    const viewportBottom = window.innerHeight * 0.75;
+    let filled = viewportBottom - rect.top;
+    filled = Math.max(0, Math.min(total, filled));
+    track.style.height = (filled/total*100) + '%';
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting){
+        entry.target.classList.add('visible');
+      }
+    });
+  }, {threshold:0.15});
+  stages.forEach(s => observer.observe(s));
+
+  window.addEventListener('scroll', updateFill);
+  window.addEventListener('load', updateFill);
+
+  function toggleStage(card){
+    const stage = card.closest('.stage');
+    stage.classList.toggle('open');
+    const toggleText = stage.querySelector('.stage-toggle');
+    toggleText.textContent = stage.classList.contains('open') ? 'ocultar atividades ↑' : 'ver atividades ↓';
+  }
+
+  // Reveal match checkmarks one by one, once the section scrolls into view
+  const matchGrid = document.getElementById('matchGrid');
+  const matchRows = matchGrid.querySelectorAll('.match-row');
+  let matchRevealed = false;
+  const matchObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && !matchRevealed){
+        matchRevealed = true;
+        matchRows.forEach((row, i) => {
+          setTimeout(() => row.classList.add('checked'), i * 180);
+        });
+      }
+    });
+  }, {threshold:0.3});
+  matchObserver.observe(matchGrid);
+</script>
+
+</body>
+</html>
